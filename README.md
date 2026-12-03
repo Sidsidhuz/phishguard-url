@@ -2,6 +2,8 @@
 
 This repository is under development. Task 1 prepares the UCI PhiUSIIL research dataset, trains a URL-only baseline, initializes seven database tables, and exposes `POST /api/v1/check`. The classifier checks the URL string only; it never opens the supplied site. A model score is a research estimate, not a safety guarantee.
 
+For PyCharm, open the project-level `run.py` and press `Ctrl+Shift+F10`. This starts the backend on `http://127.0.0.1:8010` without creating a separate run configuration.
+
 ## Local setup (PowerShell)
 
 From the repository root:
