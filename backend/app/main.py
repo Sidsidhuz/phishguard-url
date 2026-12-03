@@ -15,7 +15,7 @@ from .features import extract_features, normalize_url, reasons_for
 from .task2 import CACHE, classify
 
 ROOT = Path(__file__).resolve().parents[2]
-MODEL_PATH = Path(os.environ.get("MODEL_PATH", ROOT / "ml" / "artifacts" / "baseline.joblib"))
+MODEL_PATH = Path(os.environ.get("MODEL_PATH", ROOT / "ml" / "artifacts" / "task2-002.joblib"))
 
 
 @asynccontextmanager
