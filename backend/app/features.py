@@ -1,0 +1,75 @@
+"""URL-only lexical features. Never fetch or resolve the URL being scored."""
+import ipaddress
+import math
+from collections import Counter
+from urllib.parse import urlsplit, urlunsplit
+
+FEATURE_NAMES = (
+    "url_length", "host_length", "path_length", "dot_count", "hyphen_count",
+    "digit_count", "at_count", "question_count", "equals_count", "slash_count",
+    "subdomain_count", "host_is_ip", "https", "entropy", "suspicious_words",
+    "punycode", "percent_count",
+)
+WORDS = ("login", "verify", "account", "secure", "update", "password", "wallet", "signin")
+
+
+def normalize_url(value: str) -> str:
+    if not isinstance(value, str) or len(value) > 2048 or len(value) < 4:
+        raise ValueError("URL must contain 4 to 2048 characters")
+    value = value.strip()
+    if any(ord(c) < 32 or c.isspace() for c in value):
+        raise ValueError("URL contains whitespace or control characters")
+    parts = urlsplit(value)
+    if parts.scheme.lower() not in ("http", "https") or not parts.hostname:
+        raise ValueError("Only absolute HTTP(S) URLs are supported")
+    if parts.username or parts.password:
+        raise ValueError("URLs containing credentials are unsupported")
+    try:
+        host = parts.hostname.encode("idna").decode("ascii").lower().rstrip(".")
+        port = parts.port
+    except (ValueError, UnicodeError) as exc:
+        raise ValueError("Invalid host or port") from exc
+    if not host or "." not in host and not _is_ip(host):
+        raise ValueError("A fully qualified host is required")
+    if ":" in host:
+        host = f"[{host}]"
+    authority = host + (f":{port}" if port and port != (443 if parts.scheme.lower() == "https" else 80) else "")
+    return urlunsplit((parts.scheme.lower(), authority, parts.path or "/", parts.query, ""))
+
+
+def _is_ip(host: str) -> bool:
+    try:
+        ipaddress.ip_address(host)
+        return True
+    except ValueError:
+        return False
+
+
+def extract_features(value: str) -> list[float]:
+    url = normalize_url(value)
+    parts = urlsplit(url)
+    host = parts.hostname or ""
+    counts = Counter(url)
+    entropy = -sum((n / len(url)) * math.log2(n / len(url)) for n in counts.values())
+    return [
+        len(url), len(host), len(parts.path), url.count("."), url.count("-"),
+        sum(c.isdigit() for c in url), url.count("@"), url.count("?"),
+        url.count("="), url.count("/"), max(0, host.count(".") - 1),
+        int(_is_ip(host)), int(parts.scheme == "https"), entropy,
+        sum(word in url.lower() for word in WORDS), int("xn--" in host), url.count("%"),
+    ]
+
+
+def reasons_for(value: str) -> list[str]:
+    url = normalize_url(value)
+    host = urlsplit(url).hostname or ""
+    reasons = []
+    if _is_ip(host):
+        reasons.append("The link uses an IP address instead of a domain name.")
+    if "xn--" in host:
+        reasons.append("The domain uses an encoded internationalized spelling.")
+    if any(word in url.lower() for word in WORDS):
+        reasons.append("The link contains account or verification words often seen in phishing links.")
+    if url.count("%") >= 3:
+        reasons.append("The link contains multiple encoded characters.")
+    return reasons or ["No strong suspicious URL patterns were detected."]

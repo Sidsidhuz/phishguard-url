@@ -1,0 +1,31 @@
+# CEHPOINT Phishing Link Checker — Task 1 foundation
+
+This repository is under development. Task 1 prepares the UCI PhiUSIIL research dataset, trains a URL-only baseline, initializes seven database tables, and exposes `POST /api/v1/check`. The classifier checks the URL string only; it never opens the supplied site. A model score is a research estimate, not a safety guarantee.
+
+## Local setup (PowerShell)
+
+From the repository root:
+
+```powershell
+python -m pip install -r backend/requirements.txt
+```
+
+Download the official [UCI PhiUSIIL ZIP](https://archive.ics.uci.edu/dataset/967/phiusiil+phishing+url+dataset) to `ml/data/raw/phiusiil.zip`. The dataset is CC BY 4.0; credit Prasad and Chandra (2024), UCI dataset 967. Do not visit any phishing URLs in its CSV.
+
+```powershell
+python scripts/prepare_data.py
+python scripts/train_baseline.py
+python -m pytest backend/tests -q
+python -m uvicorn app.main:app --app-dir backend --host 127.0.0.1 --port 8000
+```
+
+In another PowerShell window:
+
+```powershell
+Invoke-RestMethod http://127.0.0.1:8000/health
+Invoke-RestMethod http://127.0.0.1:8000/api/v1/check -Method Post -ContentType 'application/json' -Body '{"url":"https://example.com"}'
+```
+
+`ml/data/processed/provenance.json` records a ZIP hash and actual cleaned row counts. `ml/artifacts/baseline_metrics.json` records measured diagnostic metrics. Raw data, processed URLs, database and model artifacts are excluded from Git. Do not distribute the URL data without checking source terms and privacy considerations.
+
+Task 2 will strengthen evaluation and explanations; Task 3 will add the extension and console; Task 4 will add authentication, hardening and packaging. Task 1 API is for local testing only and must not be exposed publicly.

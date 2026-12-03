@@ -1,0 +1,13 @@
+.venv/
+__pycache__/
+.pytest_cache/
+.test-tmp/
+*.pyc
+backend/phishing.db
+backend/*.db
+ml/data/raw/*
+!ml/data/raw/.gitkeep
+ml/data/processed/*
+!ml/data/processed/.gitkeep
+ml/artifacts/*
+!ml/artifacts/.gitkeep
