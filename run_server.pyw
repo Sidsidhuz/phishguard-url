@@ -3,7 +3,10 @@ import os
 import sys
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent
+PROJECT_ROOT = Path(
+    r"C:\Users\91790\Documents\Codex\2026-12-03\new-chat-3\cehpoint-phishing-link-checker"
+)
+ROOT = PROJECT_ROOT if (PROJECT_ROOT / "backend").is_dir() else Path(__file__).resolve().parent
 (ROOT / "outputs").mkdir(exist_ok=True)
 (ROOT / "outputs" / "pyw-started.log").write_text("Python launcher entered.\n", encoding="utf-8")
 
@@ -22,7 +25,7 @@ try:
         log_config=None,
         access_log=False,
     )
-except Exception:
+except BaseException:
     import traceback
 
     (ROOT / "outputs" / "pyw-error.log").write_text(traceback.format_exc(), encoding="utf-8")
