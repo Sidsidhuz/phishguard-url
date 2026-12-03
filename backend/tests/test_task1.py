@@ -44,6 +44,27 @@ def test_endpoint_validation_without_model():
     assert exc.value.status_code == 503
 
 
+def test_trained_model_loads_and_persists_prediction(monkeypatch):
+    import joblib
+    from sqlalchemy import func, select
+    from sqlalchemy.orm import Session
+    from app.database import URLRecord, Verdict
+    main = importlib.import_module("app.main")
+    artifact = ROOT / "ml" / "artifacts" / "baseline.joblib"
+    if not artifact.exists():
+        pytest.skip("Run the real-data training command first")
+    main.app.state.model_bundle = joblib.load(artifact)
+    main.app.state.engine = init_db("sqlite:///:memory:")
+    result = main.check(main.CheckRequest(url="https://example.com"))
+    assert result.model_version == "baseline-001"
+    assert 0.0 <= result.risk_score <= 1.0
+    assert result.reasons
+    with Session(main.app.state.engine) as session:
+        assert session.scalar(select(func.count()).select_from(URLRecord)) == 1
+        assert session.scalar(select(func.count()).select_from(Verdict)) == 1
+    main.app.state.engine.dispose()
+
+
 def test_preparation_missing_input():
     from scripts.prepare_data import prepare
     with pytest.raises(FileNotFoundError):

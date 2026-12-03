@@ -58,7 +58,11 @@ def check(request: CheckRequest):
     if bundle is None:
         raise HTTPException(status_code=503, detail="Baseline model is not trained yet")
     risk = float(bundle["model"].predict_proba([extract_features(request.url)])[0, 1])
-    result = CheckResponse(verdict="phishing" if risk >= 0.5 else "safe", risk_score=round(risk, 6), reasons=reasons_for(request.url), model_version=bundle["version"])
+    verdict = "phishing" if risk >= 0.5 else "safe"
+    reasons = reasons_for(request.url)
+    if verdict == "phishing" and reasons == ["No strong suspicious URL patterns were detected."]:
+        reasons = ["The baseline model found a URL pattern similar to phishing examples in its training data."]
+    result = CheckResponse(verdict=verdict, risk_score=round(risk, 6), reasons=reasons, model_version=bundle["version"])
     with Session(app.state.engine) as session:
         record = session.scalar(select(URLRecord).where(URLRecord.normalized_url == request.url))
         if record is None:
