@@ -26,6 +26,8 @@ Invoke-RestMethod http://127.0.0.1:8000/health
 Invoke-RestMethod http://127.0.0.1:8000/api/v1/check -Method Post -ContentType 'application/json' -Body '{"url":"https://example.com"}'
 ```
 
+On this Windows machine, `run_server.pyw` is also provided as a windowless launcher. Double-click it, then open `http://127.0.0.1:8000/docs` to use FastAPI's interactive API page. End the corresponding `pythonw.exe` process when finished.
+
 `ml/data/processed/provenance.json` records a ZIP hash and actual cleaned row counts. `ml/artifacts/baseline_metrics.json` records measured diagnostic metrics. Raw data, processed URLs, database and model artifacts are excluded from Git. Do not distribute the URL data without checking source terms and privacy considerations.
 
 Task 2 will strengthen evaluation and explanations; Task 3 will add the extension and console; Task 4 will add authentication, hardening and packaging. Task 1 API is for local testing only and must not be exposed publicly.

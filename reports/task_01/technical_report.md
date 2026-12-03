@@ -64,6 +64,7 @@ These are baseline diagnostic results, not the final Task 2 held-out evaluation.
 - Pytest's default temporary directory was denied; schema tests use in-memory SQLite.
 - The initial response could return a phishing verdict alongside “No strong suspicious patterns.” The response logic was corrected so a positive baseline verdict receives model-based wording when no handcrafted lexical reason exists.
 - The managed environment denies local sockets with WinError 10013. Therefore, HTTP transport startup is still unverified even though model loading, validation, endpoint logic and database persistence pass directly.
+- A standard-library socket probe subsequently confirmed that a server can listen inside the managed network namespace, while the right-side browser remains outside it and receives `ERR_CONNECTION_REFUSED`. A corrected windowless Windows launcher is included as `run_server.pyw` for verification from the normal Windows session.
 
 ## Official-day action
 
