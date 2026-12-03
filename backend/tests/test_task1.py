@@ -1,5 +1,6 @@
 import importlib
 import sys
+import zipfile
 from pathlib import Path
 
 import pytest
@@ -47,3 +48,19 @@ def test_preparation_missing_input():
     from scripts.prepare_data import prepare
     with pytest.raises(FileNotFoundError):
         prepare(ROOT / ".test-tmp" / "missing.zip", ROOT / ".test-tmp" / "output")
+
+
+def test_preparation_deduplicates_and_maps_labels():
+    from scripts.prepare_data import prepare
+    import tempfile
+    with tempfile.TemporaryDirectory(dir=ROOT) as folder:
+        folder = Path(folder)
+        source = folder / "input.zip"
+        with zipfile.ZipFile(source, "w") as archive:
+            archive.writestr("data.csv", "URL,label\nhttps://one.example/,0\nHTTPS://ONE.EXAMPLE,0\nhttps://two.example/,1\nhttps://three.example/,1\nhttps://four.example/,0\njavascript:bad,0\n")
+        info = prepare(source, folder / "out")
+        assert info["counts"]["prepared_rows"] == 4
+        assert info["counts"]["phishing"] == 2
+        assert info["counts"]["benign"] == 2
+        assert info["counts"]["duplicate_rows"] == 1
+        assert info["counts"]["invalid_rows"] == 1

@@ -5,6 +5,7 @@ __pycache__/
 *.pyc
 backend/phishing.db
 backend/*.db
+tmp*/
 ml/data/raw/*
 !ml/data/raw/.gitkeep
 ml/data/processed/*

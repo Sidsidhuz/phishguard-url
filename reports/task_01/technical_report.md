@@ -21,7 +21,7 @@ UCI PhiUSIIL dataset 967: Prasad and Chandra (2024), CC BY 4.0, https://archive.
 ## Commands executed and observed results
 
 - `python --version`: Python 3.13.1.
-- `python -m pytest backend/tests -q`: 10 passed (pre-dataset tests), 3 December 2026.
+- `python -m pytest backend/tests -q`: 11 passed (pre-dataset tests, including a small synthetic preprocessing test fixture), 3 December 2026. The fixture is used only to test code behavior, not model training or performance.
 - `python -c "from backend.app.database import init_db; ..."`: schema initialized in SQLite.
 - Attempted official ZIP download through Python `requests`: DNS resolution failed in execution sandbox.
 - Attempted browser download of UCI ZIP: timed out.
