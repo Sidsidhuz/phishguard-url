@@ -4,6 +4,8 @@ This repository is under development. Task 1 prepares the UCI PhiUSIIL research 
 
 For PyCharm, open the project-level `run.py` and press `Ctrl+Shift+F10`. This starts the backend on `http://127.0.0.1:8010` without creating a separate run configuration.
 
+Task 2 candidate: `python scripts/train_task2.py` compares two URL-only classifiers on domain-separated splits. Its metrics are in `ml/artifacts/task2_metrics.json`. The candidate is deliberately inactive because known benign homepages are false positives. To inspect it locally, set `MODEL_PATH` to the absolute `ml/artifacts/task2-001.joblib` path in the PyCharm run configuration. Set a strong `ADMIN_API_KEY` environment variable to use `PUT /api/v1/admin/list-entry` and `DELETE /api/v1/admin/list-entry/{kind}/{host}` through the `X-Admin-Key` header. Do not expose this local API on a public network; staff authentication is a later milestone.
+
 ## Local setup (PowerShell)
 
 From the repository root:

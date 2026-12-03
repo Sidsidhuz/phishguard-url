@@ -9,8 +9,25 @@ FEATURE_NAMES = (
     "digit_count", "at_count", "question_count", "equals_count", "slash_count",
     "subdomain_count", "host_is_ip", "https", "entropy", "suspicious_words",
     "punycode", "percent_count",
+    "brand_lookalike", "tld_length", "encoded_sequence", "host_digit_ratio",
 )
 WORDS = ("login", "verify", "account", "secure", "update", "password", "wallet", "signin")
+BRANDS = ("google", "microsoft", "paypal", "amazon", "apple", "facebook")
+
+
+def _distance_one(a: str, b: str) -> bool:
+    if abs(len(a) - len(b)) > 1:
+        return False
+    if len(a) == len(b):
+        return sum(x != y for x, y in zip(a, b)) == 1
+    short, long = sorted((a, b), key=len)
+    return any(short == long[:i] + long[i + 1:] for i in range(len(long)))
+
+
+def brand_lookalike(host: str) -> bool:
+    labels = host.lower().split(".")
+    return any(label != brand and _distance_one(label, brand)
+               for label in labels[:-1] for brand in BRANDS)
 
 
 def normalize_url(value: str) -> str:
@@ -57,6 +74,9 @@ def extract_features(value: str) -> list[float]:
         url.count("="), url.count("/"), max(0, host.count(".") - 1),
         int(_is_ip(host)), int(parts.scheme == "https"), entropy,
         sum(word in url.lower() for word in WORDS), int("xn--" in host), url.count("%"),
+        int(brand_lookalike(host)), len(host.rsplit(".", 1)[-1]),
+        int("%2f" in url.lower() or "%3a" in url.lower() or "%40" in url.lower()),
+        sum(c.isdigit() for c in host) / max(1, len(host)),
     ]
 
 
@@ -72,4 +92,6 @@ def reasons_for(value: str) -> list[str]:
         reasons.append("The link contains account or verification words often seen in phishing links.")
     if url.count("%") >= 3:
         reasons.append("The link contains multiple encoded characters.")
+    if brand_lookalike(host):
+        reasons.append("The domain spelling closely resembles a commonly impersonated brand.")
     return reasons or ["No strong suspicious URL patterns were detected."]
