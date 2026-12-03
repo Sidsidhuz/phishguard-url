@@ -26,7 +26,7 @@ Invoke-RestMethod http://127.0.0.1:8000/health
 Invoke-RestMethod http://127.0.0.1:8000/api/v1/check -Method Post -ContentType 'application/json' -Body '{"url":"https://example.com"}'
 ```
 
-On this Windows machine, `run_server.pyw` is also provided as a windowless launcher. Double-click it, then open `http://127.0.0.1:8000/docs` to use FastAPI's interactive API page. End the corresponding `pythonw.exe` process when finished.
+On this Windows machine, double-click `start_server.cmd` for a visible and diagnosable launcher. Keep its window open, then visit `http://127.0.0.1:8000/docs`. Press `Ctrl+C` in the launcher window to stop the API. `run_server.pyw` is the optional windowless launcher.
 
 `ml/data/processed/provenance.json` records a ZIP hash and actual cleaned row counts. `ml/artifacts/baseline_metrics.json` records measured diagnostic metrics. Raw data, processed URLs, database and model artifacts are excluded from Git. Do not distribute the URL data without checking source terms and privacy considerations.
 
