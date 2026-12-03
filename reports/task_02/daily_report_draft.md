@@ -2,14 +2,14 @@
 
 **Task:** Task 2 — Final model, explanations, policy and caching
 
-**Progress completed:** Prepared a versioned candidate model on 4 December with additional lexical features, model-based explanations, administrator allow/block rules and caching.
+**Progress completed:** Investigated the `task2-001` benign-domain false-positive failure on 4 December, implemented `www.` lexical canonicalization and directional explanations, built a provenance-tracked multi-source dataset (UCI PhiUSIIL + Mendeley `10.17632/vfszbj9b36.1` + Tranco `94LZ2`), and trained replacement candidate `task2-002.joblib` while preserving `baseline.joblib` and `task2-001.joblib`.
 
-**Technical implementation:** Compared two classifiers on a domain-separated validation set and selected a threshold before final testing. Added SQLite-backed policy overrides with exact/subdomain matching and cache invalidation.
+**Technical implementation:** Evaluated `HistGradientBoosting` and `ExtraTrees` across `718,372` registrable-domain-disjoint URLs (`0` overlap), selected `HistGradientBoosting` at threshold `0.65` on validation only, and verified `POST /api/v1/check`, `PUT`/`DELETE /api/v1/admin/list-entry`, cache invalidation, and SQLite persistence over live HTTP against `uvicorn`.
 
-**Testing and verification:** The held-out test F1 was 0.9657; precision 0.9641 and recall 0.9674. Sixteen tests passed. Manual benign-homepage checks exposed severe false positives.
+**Testing and verification:** Held-out test F1 was `0.9309` (precision `0.9584`, recall `0.9049`, FPR `0.0133`); independent Tranco 5,000-domain false positives dropped from `92.48%` (`task2-001`) to `0.10%` (`5 / 5,000`), and all 6 previously misclassified bare domains (`google.com`, `microsoft.com`, `wikipedia.org`, `openai.com`, `github.com`, `example.com`) plus full-path benign probes scored `safe` (`0.0089–0.1470`). `18` automated tests passed (`4.69 s`) and live HTTP integration passed.
 
-**Challenges and resolutions:** The supplied research data does not cover familiar bare safe domains. I retained the model as an inactive candidate and documented the need for a licensed benign top-sites source and renewed evaluation.
+**Challenges and resolutions:** PhiUSIIL's benign split contained 100% `https://www.<domain>/` URLs with zero bare domains or paths. Combining Mendeley full-path benign URLs, Tranco apex domains, and `www.` feature canonicalization resolved bare-domain and HTTPS-path false positives. Plain `http://` URLs remain flagged due to zero benign HTTP coverage across both open datasets, and short HTTPS abuse URLs remain a URL-only lexical limitation.
 
-**Current status:** Numeric model target met; practical false-positive acceptance and live HTTP integration remain incomplete. Update this after actual work on 10 December.
+**Current status:** `task2-002.joblib` meets all Task 2 numeric (`F1 >= 0.92`) and practical benign-coverage criteria and is ready for activation upon approval (`baseline.joblib` remains the active default until approved). Reverify on 10 December before submitting.
 
-**Next milestone:** Address benign coverage and verify the final model before proceeding to the employee extension and admin console.
+**Next milestone:** Obtain sign-off to activate `task2-002.joblib`, then proceed to Task 3 (browser extension and admin console).

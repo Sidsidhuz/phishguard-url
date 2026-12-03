@@ -62,10 +62,14 @@ def _is_ip(host: str) -> bool:
         return False
 
 
-def extract_features(value: str) -> list[float]:
+def extract_features(value: str, canonicalize_www: bool = True) -> list[float]:
     url = normalize_url(value)
     parts = urlsplit(url)
     host = parts.hostname or ""
+    if canonicalize_www and host.startswith("www."):
+        host = host[4:]
+        netloc = host + (f":{parts.port}" if parts.port else "")
+        url = urlunsplit((parts.scheme, netloc, parts.path, parts.query, ""))
     counts = Counter(url)
     entropy = -sum((n / len(url)) * math.log2(n / len(url)) for n in counts.values())
     return [
